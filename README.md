@@ -217,6 +217,7 @@ The resulting dates must satisfy the rules above and must keep the same derived 
 - `POST /api/watches/:id/participants` accepts `{ "userIds": [2, 3] }`. Existing memberships are ignored.
 - `DELETE /api/watches/:id/participants/:userId` removes one membership and that user's rating/notes. If the last participant is removed, the watch record is deleted and `{ "watch": null }` is returned.
 - `PATCH /api/watches/:id/me` accepts optional `rating` and `notes`; `null` clears either. It only modifies the caller's participant row.
+- Ratings and notes are shared with everyone included in the watch: watch responses include every participant’s rating and notes, and the UI shows an “Everyone’s ratings & notes” section in the detail dialog plus note previews on history cards. There is no per-note privacy setting.
 - `DELETE /api/watches/:id` deletes the record for everyone.
 - Non-participants get `404` for watch routes.
 

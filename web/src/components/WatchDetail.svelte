@@ -69,9 +69,6 @@
 
   const typeLabel = $derived(watch?.media.type === 'tv' ? 'TV show' : 'Movie');
   const info = $derived(watch ? (STATE_MAP[watch.state] ?? STATE_MAP.planned) : null);
-  const others = $derived(
-    watch ? watch.participants.filter((participant) => participant.userId !== session.user.id) : [],
-  );
   const participantIds = $derived(
     new Set(watch ? watch.participants.map((participant) => participant.userId) : []),
   );
@@ -587,31 +584,40 @@
             {/key}
           </div>
           {#if participantError}<p class="form-error" role="alert">{participantError}</p>{/if}
-
-          {#if others.length > 0}
-            <div class="co-watchers">
-              {#each others as participant (participant.userId)}
-                <div class="person-card">
-                  <div class="person-head">
-                    <span class="avatar sm">{initials(participant.displayName)}</span>
-                    <strong>{participant.displayName}</strong>
-                    {#if participant.rating != null}
-                      <span class="person-rating">★ {formatRating(participant.rating)}</span>
-                    {:else}
-                      <span class="muted person-unrated">Not rated</span>
-                    {/if}
-                  </div>
-                  {#if participant.notes}
-                    <p class="person-notes">{participant.notes}</p>
-                  {/if}
-                </div>
-              {/each}
-            </div>
-          {/if}
         </section>
 
         <section class="detail-block">
-          <h3>Your rating &amp; notes</h3>
+          <h3>Everyone’s ratings &amp; notes</h3>
+          <p class="hint block-hint">
+            Ratings and notes are visible to everyone included in this watch.
+          </p>
+          <div class="people-grid">
+            {#each watch.participants as participant (participant.userId)}
+              <div class="person-card">
+                <div class="person-head">
+                  <span class="avatar sm">{initials(participant.displayName)}</span>
+                  <strong>{participant.displayName}</strong>
+                  {#if participant.userId === session.user.id}
+                    <span class="you-tag">you</span>
+                  {/if}
+                  {#if participant.rating != null}
+                    <span class="person-rating">★ {formatRating(participant.rating)}</span>
+                  {:else}
+                    <span class="muted person-unrated">Not rated</span>
+                  {/if}
+                </div>
+                {#if typeof participant.notes === 'string' && participant.notes.trim() !== ''}
+                  <p class="person-notes">{participant.notes}</p>
+                {:else}
+                  <p class="person-notes empty-note">No notes yet</p>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        </section>
+
+        <section class="detail-block">
+          <h3>Edit your rating &amp; notes</h3>
           <form class="personal-form" onsubmit={saveMe}>
             <div class="field">
               <span class="field-label">Your rating</span>
@@ -979,11 +985,10 @@
     margin-bottom: 10px;
   }
 
-  .co-watchers {
+  .people-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 8px;
-    margin-top: 4px;
   }
 
   .person-card {
@@ -991,6 +996,22 @@
     border: 1px solid var(--border-soft);
     border-radius: 11px;
     background: rgba(26, 35, 51, 0.48);
+  }
+
+  .you-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(245, 185, 66, 0.12);
+    color: var(--accent-strong);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .empty-note {
+    color: var(--muted-2);
+    font-style: italic;
   }
 
   .person-head {
@@ -1202,6 +1223,10 @@
   }
 
   @media (max-width: 600px) {
+    .detail-body {
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
     .hero-inner {
       gap: 13px;
       padding: 16px;
@@ -1216,16 +1241,74 @@
       padding-right: 16px;
     }
 
+    .detail-block + .detail-block {
+      margin-top: 18px;
+      padding-top: 18px;
+    }
+
     .status-controls {
       align-items: stretch;
+      gap: 9px;
     }
 
     .status-controls .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
       width: 100%;
+      padding: 4px;
+      border-radius: 12px;
     }
 
     .status-controls .segmented button {
-      flex: 1;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .status-controls .inline-date {
+      flex: 1 1 140px;
+    }
+
+    .status-controls .inline-date input {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .status-controls .btn.primary {
+      flex: 1 1 130px;
+      min-height: 42px;
+    }
+
+    .dates-editor summary {
+      padding: 12px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    .inline-actions .btn {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .check-chip {
+      min-height: 38px;
+      padding: 7px 11px 7px 9px;
+    }
+
+    .check-chip input {
+      width: 16px;
+      height: 16px;
+    }
+
+    .people-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .person-card {
+      padding: 11px 12px;
     }
 
     .episode-still {

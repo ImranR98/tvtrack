@@ -27,6 +27,11 @@
       .filter((p) => p.userId !== session.user.id)
       .map((p) => p.displayName),
   );
+  const otherNotes = $derived(
+    watch.participants.filter(
+      (p) => p.userId !== session.user.id && typeof p.notes === 'string' && p.notes.trim() !== '',
+    ),
+  );
 
   async function load() {
     loading = true;
@@ -60,17 +65,25 @@
     <div class="card-main">
       <div class="card-top">
         <div class="title-wrap">
+          <div class="title-line">
+            {#if detail}
+              <h3>{detail.title}</h3>
+            {:else if loading}
+              <div class="skeleton title-skel"></div>
+            {:else}
+              <h3>{typeLabel} #{watch.media.id}</h3>
+            {/if}
+            <span class={`badge state-${watch.state} state-mobile`}>{info.label}</span>
+          </div>
+
           {#if detail}
-            <h3>{detail.title}</h3>
             <div class="meta-line">
               <span class="badge type-badge">{typeLabel}</span>
               {#if detail.date}<span>{detail.date.slice(0, 4)}</span>{/if}
             </div>
           {:else if loading}
-            <div class="skeleton title-skel"></div>
             <div class="skeleton meta-skel"></div>
           {:else}
-            <h3>{typeLabel} #{watch.media.id}</h3>
             <div class="meta-line">
               <span class="badge type-badge">{typeLabel}</span>
               <span class="muted">Details unavailable</span>
@@ -79,7 +92,7 @@
         </div>
 
         <div class="card-side">
-          <span class={`badge state-${watch.state}`}>{info.label}</span>
+          <span class={`badge state-${watch.state} state-desktop`}>{info.label}</span>
           <span class="watch-date">{info.dateLabel} {formatDate(date)}</span>
           {#if otherWatchers.length}
             <span class="with-line">with {otherWatchers.join(', ')}</span>
@@ -111,6 +124,16 @@
 
       {#if me?.notes}
         <p class="notes-preview">{me.notes}</p>
+      {/if}
+      {#if otherNotes.length > 0}
+        <div class="other-notes">
+          {#each otherNotes as participant (participant.userId)}
+            <p class="other-note">
+              <span class="note-author">{participant.displayName}:</span>
+              {participant.notes}
+            </p>
+          {/each}
+        </div>
       {/if}
     </div>
   </a>
@@ -161,12 +184,28 @@
 
   .title-wrap {
     min-width: 0;
+    flex: 1;
   }
 
-  .title-wrap h3 {
-    margin: 0 0 5px;
+  .title-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .title-line h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
     font-size: 1.02rem;
     overflow-wrap: anywhere;
+  }
+
+  .state-mobile {
+    display: none;
+    flex: 0 0 auto;
+    margin-top: 1px;
   }
 
   .meta-line {
@@ -174,6 +213,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 5px 10px;
+    margin-top: 5px;
     color: var(--muted);
     font-size: 0.79rem;
   }
@@ -246,15 +286,41 @@
     -webkit-line-clamp: 2;
   }
 
+  .other-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 2px;
+    padding-left: 9px;
+    border-left: 2px solid var(--border-soft);
+  }
+
+  .other-note {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .note-author {
+    color: #c6d1e3;
+    font-weight: 650;
+  }
+
   .title-skel {
     width: 55%;
     height: 18px;
-    margin-bottom: 7px;
   }
 
   .meta-skel {
     width: 34%;
     height: 11px;
+    margin-top: 7px;
   }
 
   .card-error {
@@ -276,18 +342,41 @@
       padding: 10px;
     }
 
+    .card-main {
+      gap: 7px;
+    }
+
     .card-top {
       flex-direction: column;
-      gap: 6px;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .state-desktop {
+      display: none;
+    }
+
+    .state-mobile {
+      display: inline-flex;
     }
 
     .card-side {
       align-items: flex-end;
-      gap: 3px;
+      gap: 2px;
+      max-width: 100%;
     }
 
     .watch-date {
       white-space: normal;
+    }
+
+    .ratings-line {
+      gap: 4px 10px;
+    }
+
+    .notes-preview,
+    .other-note {
+      font-size: 0.83rem;
     }
   }
 </style>

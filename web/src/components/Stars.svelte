@@ -103,4 +103,16 @@
     font-weight: 700;
     white-space: nowrap;
   }
+
+  @media (max-width: 600px) {
+    .star-btn {
+      width: 32px;
+      height: 38px;
+      font-size: 1.35rem;
+    }
+
+    .stars-editor {
+      gap: 6px 10px;
+    }
+  }
 </style>

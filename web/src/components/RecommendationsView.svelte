@@ -280,18 +280,20 @@
                           ? `${watch.media.type === 'tv' ? 'TV' : 'Movie'} #${watch.media.id}`
                           : 'Loading title…')}
                     </span>
-                    <span class={`badge source-state state-${watch.state}`}>{stateInfo.label}</span>
-                    <span class="source-rating {!rated ? 'unrated' : ''}">
-                      {#if rated}
-                        {#each ratings as participant, index (participant.userId)}
-                          {#if index > 0}<span class="rating-sep"> · </span>{/if}
-                          ★ {formatRating(participant.rating)}{#if recs.scope === 'shared'}<span class="rating-owner">
-                              {participant.userId === session.user.id ? 'You' : participant.displayName}</span
-                            >{/if}
-                        {/each}
-                      {:else}
-                        {recs.scope === 'shared' ? 'No ratings — ignored' : 'Unrated — ignored'}
-                      {/if}
+                    <span class="source-meta">
+                      <span class={`badge source-state state-${watch.state}`}>{stateInfo.label}</span>
+                      <span class="source-rating {!rated ? 'unrated' : ''}">
+                        {#if rated}
+                          {#each ratings as participant, index (participant.userId)}
+                            {#if index > 0}<span class="rating-sep"> · </span>{/if}
+                            ★ {formatRating(participant.rating)}{#if recs.scope === 'shared'}<span class="rating-owner"
+                                >{' '}{participant.userId === session.user.id ? 'You' : participant.displayName}</span
+                              >{/if}
+                          {/each}
+                        {:else}
+                          {recs.scope === 'shared' ? 'No ratings — ignored' : 'Unrated — ignored'}
+                        {/if}
+                      </span>
                     </span>
                   </label>
                 {/each}
@@ -560,14 +562,23 @@
     white-space: nowrap;
   }
 
+  .source-meta {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    min-width: 0;
+    max-width: 62%;
+  }
+
   .source-state {
     flex: 0 0 auto;
   }
 
   .source-rating {
     flex: 0 1 auto;
-    min-width: 44px;
-    max-width: 58%;
+    min-width: 0;
     color: var(--accent);
     font-size: 0.8rem;
     font-weight: 700;
@@ -744,13 +755,132 @@
     margin-left: 12px;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 600px) {
+    .rec-controls {
+      gap: 11px;
+      padding: 12px;
+    }
+
+    .controls-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+    }
+
+    .controls-row .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .controls-row .segmented button {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .sources-toggle {
+      width: 100%;
+      min-height: 40px;
+      justify-content: space-between;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .sources-panel {
+      padding: 9px;
+    }
+
+    .source-list {
+      max-height: min(48vh, 330px);
+    }
+
+    .source-row {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      grid-template-areas:
+        "check poster title"
+        "check poster meta";
+      align-items: center;
+      column-gap: 9px;
+      row-gap: 4px;
+      min-height: 56px;
+      padding: 7px 8px;
+    }
+
+    .source-row input {
+      grid-area: check;
+      align-self: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    .source-row :global(.poster-frame.xs) {
+      grid-area: poster;
+      align-self: start;
+      width: 40px;
+    }
+
+    .source-title {
+      grid-area: title;
+      display: -webkit-box;
+      overflow: hidden;
+      font-size: 0.88rem;
+      line-height: 1.3;
+      text-overflow: clip;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .source-meta {
+      grid-area: meta;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 4px 9px;
+      max-width: none;
+      width: 100%;
+    }
+
+    .source-state {
+      display: inline-flex;
+    }
+
+    .source-rating {
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    .source-rating.unrated {
+      font-size: 0.73rem;
+    }
+
+    .controls-foot {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .run-info {
+      min-height: 0;
+    }
+
+    .controls-foot .btn.primary {
+      width: 100%;
+      min-height: 42px;
+    }
+
     .rec-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 11px;
     }
 
     .rec-body {
+      gap: 7px;
       padding: 10px;
     }
 
@@ -758,13 +888,15 @@
       -webkit-line-clamp: 3;
     }
 
-    .source-state {
-      display: none;
+    .rec-add {
+      width: 100%;
+      min-height: 40px;
     }
+  }
 
-    .source-rating {
-      min-width: 36px;
-      max-width: 52%;
+  @media (max-width: 359px) {
+    .rec-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

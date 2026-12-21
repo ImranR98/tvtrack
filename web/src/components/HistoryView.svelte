@@ -243,4 +243,24 @@
   .empty-icon {
     font-size: 1.7rem;
   }
+
+  @media (max-width: 600px) {
+    .filter-row {
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .filter-chip {
+      min-height: 38px;
+      padding: 8px 12px;
+    }
+
+    .month-group h2 {
+      margin-bottom: 9px;
+    }
+
+    .watch-list {
+      gap: 9px;
+    }
+  }
 </style>

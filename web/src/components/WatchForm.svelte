@@ -569,6 +569,11 @@
     user-select: none;
   }
 
+  .earlier-dates summary .muted {
+    margin-left: 3px;
+    font-weight: 500;
+  }
+
   .earlier-body {
     display: flex;
     flex-direction: column;
@@ -634,14 +639,74 @@
     padding-top: 3px;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
+    .details-form {
+      gap: 13px;
+    }
+
+    .details-form .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      align-self: stretch;
+      width: 100%;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .details-form .segmented button {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
     .search-result {
-      padding: 8px;
-      gap: 10px;
+      min-height: 64px;
+      padding: 10px;
+      gap: 11px;
     }
 
     .selected-media {
-      padding: 9px;
+      gap: 11px;
+      padding: 10px;
+    }
+
+    .selected-media :global(.poster-frame.md) {
+      width: 56px;
+    }
+
+    .earlier-dates summary {
+      display: flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 12px;
+    }
+
+    .check-chip {
+      min-height: 38px;
+      padding: 7px 11px 7px 9px;
+    }
+
+    .check-chip input {
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-actions {
+      position: sticky;
+      bottom: -20px;
+      z-index: 3;
+      margin: 2px -16px -20px;
+      padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+      background: rgba(15, 21, 32, 0.97);
+      border-top: 1px solid var(--border-soft);
+      box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .form-actions .btn {
+      flex: 1;
+      min-height: 42px;
     }
   }
 </style>

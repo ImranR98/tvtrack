@@ -790,6 +790,38 @@ dialog.modal.detail-modal {
     padding: 10px 0;
   }
 
+  input[type="text"],
+  input[type="password"],
+  input[type="search"],
+  input[type="date"],
+  textarea,
+  select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 40px;
+  }
+
+  .btn.small {
+    min-height: 38px;
+  }
+
+  .btn.tiny {
+    min-height: 34px;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+  }
+
+  .empty-state {
+    padding: 36px 18px;
+  }
+
   .brand {
     font-size: 1rem;
   }
@@ -801,7 +833,11 @@ dialog.modal.detail-modal {
   }
 
   .nav a {
+    display: flex;
     flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
     text-align: center;
   }
 
@@ -821,6 +857,7 @@ dialog.modal.detail-modal {
 
   .page-head .btn.primary {
     align-self: flex-start;
+    min-height: 42px;
   }
 
   dialog.modal,
@@ -838,7 +875,14 @@ dialog.modal.detail-modal {
     max-height: 100dvh;
   }
 
-  .modal-head,
+  .modal-head {
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  }
+
+  .modal-head h2 {
+    font-size: 1.06rem;
+  }
+
   .modal-body,
   .modal-foot {
     padding-left: 16px;
