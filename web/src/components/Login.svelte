@@ -28,7 +28,7 @@
   <div class="login-card">
     <div class="login-brand">
       <span class="brand-mark" aria-hidden="true">▶</span>
-      <span>tvtrack</span>
+      <span>Our TV</span>
     </div>
     <h1>Welcome back</h1>
     <p class="login-sub">
@@ -76,7 +76,7 @@
     </form>
 
     <p class="login-foot">
-      Your password goes only to Jellyfin. tvtrack never stores it.
+      Your password goes only to Jellyfin. Our TV never stores it.
     </p>
   </div>
 </div>

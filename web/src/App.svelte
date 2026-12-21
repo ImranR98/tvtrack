@@ -23,12 +23,12 @@
   const route = $derived(parseRoute(hash));
   const pageTitle = $derived(
     !session.user
-      ? 'Sign in · tvtrack'
+      ? 'Sign in · Our TV'
       : route.watchId !== null
-        ? 'Watch details · tvtrack'
+        ? 'Watch details · Our TV'
         : route.view === 'recommendations'
-          ? 'Recommendations · tvtrack'
-          : 'History · tvtrack',
+          ? 'Recommendations · Our TV'
+          : 'History · Our TV',
   );
 
   onMount(() => {
@@ -94,9 +94,9 @@
 {#if session.user}
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#/" aria-label="tvtrack home">
+      <a class="brand" href="#/" aria-label="Our TV home">
         <span class="brand-mark" aria-hidden="true">▶</span>
-        <span>tvtrack</span>
+        <span>Our TV</span>
       </a>
 
       <nav class="nav" aria-label="Main navigation">

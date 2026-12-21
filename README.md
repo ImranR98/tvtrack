@@ -1,6 +1,6 @@
-# tvtrack
+# Our TV
 
-A small collaborative movie and TV watch journal.
+A small collaborative movie and TV watch journal for the household. The app is branded **Our TV**; the repository, container image, and deployment resources keep the technical identifier `tvtrack`.
 
 - Single Node.js/Express backend with SQLite and a Svelte 5 + Vite web interface served by the same process.
 - Users authenticate through Jellyfin; the app keeps no passwords or local accounts.

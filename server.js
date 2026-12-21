@@ -17,7 +17,7 @@ if (missingConfig.length > 0) {
   process.exit(1);
 }
 
-const COOKIE_NAME = 'tvtrack_session';
+const COOKIE_NAME = 'ourtv_session';
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_NOTES_LENGTH = 20000;
 const DATE_KEYS = ['planned', 'inProgress', 'finished', 'dropped'];
@@ -283,7 +283,7 @@ async function authenticateWithJellyfin(username, password) {
         'Content-Type': 'application/json',
         accept: 'application/json',
         Authorization:
-          'MediaBrowser Client="tvtrack", Device="tvtrack", DeviceId="tvtrack", Version="1.0.0"',
+          'MediaBrowser Client="Our TV", Device="Our TV", DeviceId="tvtrack", Version="1.0.0"',
       },
       body: JSON.stringify({ Username: username, Pw: password }),
       signal: AbortSignal.timeout(10_000),
@@ -730,5 +730,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`tvtrack listening on http://localhost:${PORT}`);
+  console.log(`Our TV listening on http://localhost:${PORT}`);
 });

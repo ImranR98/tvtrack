@@ -65,9 +65,6 @@
             <div class="meta-line">
               <span class="badge type-badge">{typeLabel}</span>
               {#if detail.date}<span>{detail.date.slice(0, 4)}</span>{/if}
-              {#if otherWatchers.length}
-                <span class="with">with {otherWatchers.join(', ')}</span>
-              {/if}
             </div>
           {:else if loading}
             <div class="skeleton title-skel"></div>
@@ -84,6 +81,9 @@
         <div class="card-side">
           <span class={`badge state-${watch.state}`}>{info.label}</span>
           <span class="watch-date">{info.dateLabel} {formatDate(date)}</span>
+          {#if otherWatchers.length}
+            <span class="with-line">with {otherWatchers.join(', ')}</span>
+          {/if}
         </div>
       </div>
 
@@ -178,25 +178,28 @@
     font-size: 0.79rem;
   }
 
-  .with {
-    overflow: hidden;
-    max-width: 100%;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .card-side {
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
     align-items: flex-end;
     gap: 5px;
+    max-width: 240px;
   }
 
   .watch-date {
     color: var(--muted);
     font-size: 0.76rem;
+    text-align: right;
     white-space: nowrap;
+  }
+
+  .with-line {
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
   .ratings-line {
@@ -279,9 +282,8 @@
     }
 
     .card-side {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
+      align-items: flex-end;
+      gap: 3px;
     }
 
     .watch-date {

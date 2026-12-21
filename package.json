@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Collaborative movie and TV watch history app backed by TMDB and Jellyfin",
+  "description": "Our TV: collaborative movie and TV watch history app backed by TMDB and Jellyfin",
   "scripts": {
     "dev:server": "node --watch --env-file-if-exists=.env server.js",
     "dev:web": "vite",
