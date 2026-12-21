@@ -667,8 +667,10 @@ app.post('/api/recommendations', async (req, res) => {
   const watchIds = body.watchIds === undefined ? undefined : parseIdList(body.watchIds, 'watchIds');
 
   const rows = all(
-    `SELECT w.id AS watch_id, m.media_type, m.tmdb_id, p.rating,
-            (SELECT COUNT(*) FROM watch_participants wp WHERE wp.watch_id = w.id) AS participant_count
+    `SELECT w.id AS watch_id, m.media_type, m.tmdb_id, p.rating AS my_rating,
+            (SELECT COUNT(*) FROM watch_participants wp WHERE wp.watch_id = w.id) AS participant_count,
+            (SELECT AVG(wp.rating) FROM watch_participants wp
+             WHERE wp.watch_id = w.id AND wp.rating IS NOT NULL) AS shared_rating
      FROM watch_participants p
      JOIN watch_records w ON w.id = p.watch_id
      JOIN media m ON m.id = w.media_id
@@ -692,11 +694,14 @@ app.post('/api/recommendations', async (req, res) => {
     selected = rows.filter((row) => scope === 'individual' || row.participant_count > 1);
   }
 
+  // Individual scope uses only the caller's own rating; shared scope uses the
+  // average of every non-null participant rating on the watch.
+  const ratingForScope = (row) => (scope === 'shared' ? row.shared_rating : row.my_rating);
   const ignoredUnrated = selected
-    .filter((row) => row.rating === null)
+    .filter((row) => ratingForScope(row) === null)
     .map((row) => ({ watchId: row.watch_id, type: row.media_type, id: row.tmdb_id }));
   const rated = selected
-    .filter((row) => row.rating !== null)
+    .filter((row) => ratingForScope(row) !== null)
     .sort((a, b) => a.watch_id - b.watch_id);
 
   // Rewatches can duplicate a title; the most recent rated watch record wins.
@@ -705,7 +710,7 @@ app.post('/api/recommendations', async (req, res) => {
     uniqueSeeds.set(`${row.media_type}:${row.tmdb_id}`, {
       type: row.media_type,
       id: row.tmdb_id,
-      rating: row.rating,
+      rating: ratingForScope(row),
     });
   }
   const seeds = [...uniqueSeeds.values()];

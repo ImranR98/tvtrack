@@ -233,10 +233,10 @@ The resulting dates must satisfy the rules above and must keep the same derived 
 }
 ```
 
-- `scope`: `individual` (default) uses all of the caller's watch records; `shared` restricts them to watches with more than one participant.
+- `scope`: `individual` (default) uses the caller's watch records and each watch's seed rating is the caller's own rating. `shared` restricts to watches with more than one participant and uses the average of all non-null participant ratings on each watch as its seed rating. A shared watch is eligible when any participant has rated it, even if the caller has not.
 - `watchIds`: optional granular selection; every ID must belong to the caller and fit the scope.
-- Unrated watch records are excluded from the seeds and returned in `ignoredUnrated`.
-- If the same title has multiple rated watch records, the most recent one contributes the rating.
+- Watch records with no rating for the active scope are excluded from the seeds and returned in `ignoredUnrated`.
+- If the same title has multiple rated watch records in scope, the most recent one contributes the scope rating.
 - `limit` is 1–50, default 20. `language` is an optional TMDB language code.
 
 Response:

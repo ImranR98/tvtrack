@@ -10,7 +10,6 @@
     STATE_MAP,
     formatRating,
     mediaKey,
-    ownParticipant,
     sortByActivity,
   } from '../lib/format.js';
   import WatchForm from './WatchForm.svelte';
@@ -21,6 +20,21 @@
   let addMedia = $state(null);
   let mediaMap = $state({});
 
+  function ratedParticipants(watch, scope, userId) {
+    if (scope === 'shared') {
+      return watch.participants.filter((participant) => participant.rating != null);
+    }
+    return watch.participants.filter(
+      (participant) => participant.userId === userId && participant.rating != null,
+    );
+  }
+
+  function scopeRating(watch, scope, userId) {
+    const ratings = ratedParticipants(watch, scope, userId);
+    if (ratings.length === 0) return null;
+    return ratings.reduce((sum, participant) => sum + participant.rating, 0) / ratings.length;
+  }
+
   const eligible = $derived(
     sortByActivity(
       session.watches.filter(
@@ -30,7 +44,7 @@
   );
   const ratedEligibleIds = $derived(
     eligible
-      .filter((watch) => ownParticipant(watch, session.user.id)?.rating != null)
+      .filter((watch) => scopeRating(watch, recs.scope, session.user.id) != null)
       .map((watch) => watch.id),
   );
   const eligibleRatedSet = $derived(new Set(ratedEligibleIds));
@@ -38,7 +52,7 @@
     recs.selectedIds.filter((id) => eligibleRatedSet.has(id)).length,
   );
   const unratedCount = $derived(
-    eligible.filter((watch) => ownParticipant(watch, session.user.id)?.rating == null).length,
+    eligible.filter((watch) => scopeRating(watch, recs.scope, session.user.id) == null).length,
   );
   const inHistoryKeys = $derived(
     new Set(session.watches.map((watch) => mediaKey(watch.media.type, watch.media.id))),
@@ -92,7 +106,7 @@
       session.watches.filter(
         (watch) =>
           (scope === 'individual' || watch.participants.length > 1) &&
-          ownParticipant(watch, session.user.id)?.rating != null,
+          scopeRating(watch, scope, session.user.id) != null,
       ),
     ).map((watch) => watch.id);
   }
@@ -132,9 +146,12 @@
 
   function handleCreated(watch) {
     addMedia = null;
-    const mine = ownParticipant(watch, session.user.id);
     const inScope = recs.scope === 'individual' || watch.participants.length > 1;
-    if (mine?.rating != null && inScope && !recs.selectedIds.includes(watch.id)) {
+    if (
+      inScope &&
+      scopeRating(watch, recs.scope, session.user.id) != null &&
+      !recs.selectedIds.includes(watch.id)
+    ) {
       recs.selectedIds = [...recs.selectedIds, watch.id];
       recs.stale = true;
     }
@@ -234,8 +251,8 @@
             {:else}
               <div class="source-list">
                 {#each eligible as watch (watch.id)}
-                  {const mine = $derived(ownParticipant(watch, session.user.id))}
-                  {const rated = $derived(mine?.rating != null)}
+                  {const ratings = $derived(ratedParticipants(watch, recs.scope, session.user.id))}
+                  {const rated = $derived(ratings.length > 0)}
                   {const key = $derived(mediaKey(watch.media.type, watch.media.id))}
                   {const detail = $derived(mediaMap[key]?.data)}
                   {const stateInfo = $derived(STATE_MAP[watch.state] ?? STATE_MAP.planned)}
@@ -265,7 +282,16 @@
                     </span>
                     <span class={`badge source-state state-${watch.state}`}>{stateInfo.label}</span>
                     <span class="source-rating {!rated ? 'unrated' : ''}">
-                      {rated ? `★ ${formatRating(mine.rating)}` : 'Unrated — ignored'}
+                      {#if rated}
+                        {#each ratings as participant, index (participant.userId)}
+                          {#if index > 0}<span class="rating-sep"> · </span>{/if}
+                          ★ {formatRating(participant.rating)}{#if recs.scope === 'shared'}<span class="rating-owner">
+                              {participant.userId === session.user.id ? 'You' : participant.displayName}</span
+                            >{/if}
+                        {/each}
+                      {:else}
+                        {recs.scope === 'shared' ? 'No ratings — ignored' : 'Unrated — ignored'}
+                      {/if}
                     </span>
                   </label>
                 {/each}
@@ -274,9 +300,20 @@
           </div>
         {/if}
 
+        {#if recs.scope === 'shared'}
+          <p class="scope-note">
+            Shared recommendations use the average of all participants’ ratings on each watch.
+          </p>
+        {/if}
+
         {#if unratedCount > 0}
           <p class="unrated-note">
-            {unratedCount} unrated {unratedCount === 1 ? 'watch is' : 'watches are'} ignored until rated.
+            {#if recs.scope === 'shared'}
+              {unratedCount} shared {unratedCount === 1 ? 'watch has' : 'watches have'} no ratings yet and
+              will be ignored.
+            {:else}
+              {unratedCount} unrated {unratedCount === 1 ? 'watch is' : 'watches are'} ignored until rated.
+            {/if}
           </p>
         {/if}
 
@@ -373,8 +410,12 @@
           {#if ratedEligibleIds.length === 0}
             <h3>Nothing to build on yet</h3>
             <p>
-              Rate at least one {recs.scope === 'shared' ? 'shared ' : ''}watch in your history, then
-              come back to get recommendations.
+              {#if recs.scope === 'shared'}
+                No shared watches have any ratings yet. Rate one — or have a co-watcher rate it — then
+                come back for recommendations.
+              {:else}
+                Rate at least one watch in your history, then come back to get recommendations.
+              {/if}
             </p>
             <a class="btn ghost" href="#/">Go to your history</a>
           {:else if selectedCount === 0}
@@ -524,19 +565,37 @@
   }
 
   .source-rating {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-width: 44px;
+    max-width: 58%;
     color: var(--accent);
     font-size: 0.8rem;
     font-weight: 700;
+    line-height: 1.35;
     text-align: right;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  .rating-owner {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .rating-sep {
+    color: var(--muted-2);
   }
 
   .source-rating.unrated {
     color: var(--muted-2);
     font-size: 0.74rem;
     font-weight: 600;
+  }
+
+  .scope-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.82rem;
   }
 
   .unrated-note {
@@ -705,6 +764,7 @@
 
     .source-rating {
       min-width: 36px;
+      max-width: 52%;
     }
   }
 </style>
