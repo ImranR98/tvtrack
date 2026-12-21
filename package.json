@@ -1,0 +1,25 @@
+{
+  "name": "tvtrack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Collaborative movie and TV watch history app backed by TMDB and Jellyfin",
+  "scripts": {
+    "dev:server": "node --watch --env-file-if-exists=.env server.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.63.0",
+    "vite": "^8.4.4"
+  }
+}
